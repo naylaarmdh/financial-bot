@@ -83,7 +83,7 @@ dialog h2{font-size:26px}dialog .besar{font-size:36px;font-weight:700;letter-spa
   <div class="grup"><button id="mata" aria-pressed="false" aria-label="Sembunyikan nominal" title="Sembunyikan nominal"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="tema" aria-label="Ganti terang atau gelap" title="Terang atau gelap"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg></button></div>
 </div></nav>
 <main class="w">
-  <section id="sepi" hidden><h2>Pasangan belum terdaftar</h2><p class="kecil">Setelah terdaftar di bot, rekening dan catatannya muncul di sini.</p></section>
+  <section id="sepi" hidden><h2 id="judulsepi"></h2><p class="kecil">Setelah terdaftar di bot, rekening dan catatannya muncul di sini.</p></section>
   <section class="s7 hero"><div><p id="labeltotal"></p><strong id="total"></strong><p id="isitotal"></p></div><div><div class="pecah" id="pecah"></div><p id="ketpecah" style="margin-top:8px"></p></div></section>
   <div class="duo" id="kpi"></div>
   <section class="fakta" id="fakta"></section>
@@ -121,9 +121,10 @@ const D = window.DATA || contoh(), $ = (id) => document.getElementById(id);
 for (const t of D.transaksi) { t.tgl = new Date(t.tgl); t.jumlah = Number(t.jumlah); } for (const r of D.rekening) r.saldo = Number(r.saldo);
 $('tanda').hidden = !!window.DATA;
 
-// Pilihan orang selalu tampil, juga sebelum pasangan terdaftar.
-const BELUM = '(belum terdaftar)', saya = D.saya ?? D.orang[0] ?? BELUM, dia = D.orang.find((o) => o !== saya) ?? BELUM;
-const pilihan = [[null, 'Kita'], [saya, 'Aku'], [dia, 'Pasangan']], sebut = (o) => o === saya ? 'aku' : 'pasangan';
+// Pilihan orang selalu tampil, juga sebelum orang kedua terdaftar. Nama tampilan ikut dari data, supaya tidak tertulis di halaman publik.
+const BELUM = '(belum terdaftar)', duo = [D.orang[0] ?? BELUM, D.orang[1] ?? BELUM], label = [0, 1].map((i) => D.nama?.[i] ?? D.orang[i] ?? 'Pasangan');
+const pilihan = [[null, 'Kita'], [duo[0], label[0]], [duo[1], label[1]]], sebut = (o) => label[duo.indexOf(o)] ?? o;
+$('judulsepi').textContent = `${label[1]} belum terdaftar`;
 
 // ---------- Alat bantu ----------
 const S = { geser: 0, orang: null, kat: '', rek: '', hari: 0, cari: '', batas: 15, rahasia: false };
@@ -150,15 +151,15 @@ const kunci = (r) => r.nama + '|' + r.orang;
 $('kpi').innerHTML = '<section class="gelap"><div><small>Keluar</small><b id="kk"></b></div><div id="kkb"></div></section><section><div><small>Masuk</small><b id="km"></b></div><div id="kmb"></div></section><section style="grid-column:span 2"><div><small id="ksl"></small><b id="ks"></b></div><small id="ksb"></small></section>';
 const ringkas = () => {
   $('namabulan').textContent = nama(bln(S.geser), { month: 'long', year: 'numeric' }); $('maju').disabled = !S.geser; $('mundur').disabled = S.geser <= -5;
-  $('orang').innerHTML = pilihan.map(([o, l]) => `<button aria-pressed="${S.orang === o}" data-o="${esc(o ?? '')}">${l}</button>`).join('');
+  $('orang').innerHTML = pilihan.map(([o, l]) => `<button aria-pressed="${S.orang === o}" data-o="${esc(o ?? '')}">${esc(l)}</button>`).join('');
   $('sepi').hidden = S.orang !== BELUM; for (const x of document.querySelectorAll('main > :not(#sepi)')) x.hidden = S.orang === BELUM;
   const rek = D.rekening.filter(punya), gram = D.emas.filter(punya).reduce((s, e) => s + e.gram, 0), uang = rek.reduce((s, r) => s + r.saldo, 0), emas = gram * D.hargaEmas;
   $('labeltotal').textContent = S.orang ? `Simpanan ${sebut(S.orang)} sekarang` : 'Simpanan kita sekarang'; hitung($('total'), uang + emas);
   $('isitotal').textContent = gram ? `${rp(uang)} di rekening dan cash, ${rp(emas)} dalam emas` : 'Di semua rekening dan cash';
   const isi = [...rek.map((r) => ({ n: r.nama, o: r.orang, v: r.saldo, k: kunci(r) })), ...(gram ? [{ n: 'Emas', o: '', v: emas, k: '' }] : [])].sort((a, z) => z.v - a.v), plus = isi.filter((x) => x.v > 0), tot = plus.reduce((s, x) => s + x.v, 0);
-  $('pecah').innerHTML = plus.map((x) => `<button style="flex:${x.v} 1 0" data-t="${esc(`${x.n}${x.o && D.orang.length > 1 ? ' ' + x.o : ''}, ${Math.round(x.v / tot * 100)}% dari total`)}" aria-label="${esc(x.n)} ${Math.round(x.v / tot * 100)}%">${x.v / tot >= .18 && x.n.length < 9 ? esc(x.n) : ''}</button>`).join('');
+  $('pecah').innerHTML = plus.map((x) => `<button style="flex:${x.v} 1 0" data-t="${esc(`${x.n}${x.o && D.orang.length > 1 ? ' ' + sebut(x.o) : ''}, ${Math.round(x.v / tot * 100)}% dari total`)}" aria-label="${esc(x.n)} ${Math.round(x.v / tot * 100)}%">${x.v / tot >= .18 && x.n.length < 9 ? esc(x.n) : ''}</button>`).join('');
   $('ketpecah').textContent = plus.length ? `Terbesar di ${plus[0].n}, ${Math.round(plus[0].v / tot * 100)}% dari total` : 'Belum ada saldo';
-  $('rekening').innerHTML = isi.map((x) => x.k ? `<button data-r="${esc(x.k)}" aria-pressed="${S.rek === x.k}"><span>${esc(x.n)}<small style="display:block">${D.orang.length > 1 ? esc(x.o) : 'Tekan untuk catatannya'}</small></span><b>${rp(x.v)}</b></button>` : `<div class="emas"><span>Emas<small style="display:block">${gram.toLocaleString('id-ID')} gram × ${rp(D.hargaEmas)}</small></span><b>${rp(x.v)}</b></div>`).join('') || '<p class="kecil">Belum ada rekening.</p>';
+  $('rekening').innerHTML = isi.map((x) => x.k ? `<button data-r="${esc(x.k)}" aria-pressed="${S.rek === x.k}"><span>${esc(x.n)}<small style="display:block">${D.orang.length > 1 ? esc(sebut(x.o)) : 'Tekan untuk catatannya'}</small></span><b>${rp(x.v)}</b></button>` : `<div class="emas"><span>Emas<small style="display:block">${gram.toLocaleString('id-ID')} gram × ${rp(D.hargaEmas)}</small></span><b>${rp(x.v)}</b></div>`).join('') || '<p class="kecil">Belum ada rekening.</p>';
   const t = dalam(S.geser), hari = S.geser ? 31 : kini.getDate(), l = dalam(S.geser - 1).filter((x) => x.tgl.getDate() <= hari), K = jml(pilah(t, 'keluar')), M = jml(pilah(t, 'masuk')), kl = jml(pilah(l, 'keluar'));
   hitung($('kk'), K); hitung($('km'), M); hitung($('ks'), M - K); $('kkb').innerHTML = beda(K, kl, true); $('kmb').innerHTML = beda(M, jml(pilah(l, 'masuk')), false);
   $('ksl').textContent = M >= K ? 'Sisa bulan ini' : 'Keluar lebih banyak dari masuk'; $('ksb').textContent = M ? `${Math.round((M - K) / M * 100)}% dari yang masuk` : 'Belum ada pemasukan tercatat';
@@ -209,7 +210,7 @@ const kolom = () => {
   for (const g of el.querySelectorAll('g[tabindex]')) { const o = d[g.dataset.i]; g.onpointermove = g.onfocus = () => { const q = g.getBoundingClientRect(); tunjuk(q.left + q.width / 2, q.top + y(Math.max(o.m, o.k)), `${o.n}<br><i style="background:var(--s1)"></i><b>${rp(o.m)}</b> masuk<br><i style="background:var(--s2)"></i><b>${rp(o.k)}</b> keluar`); }; g.onpointerleave = g.onblur = lepas; g.onclick = () => pindah(o.g); g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pindah(o.g); } }; }
   $('tabelbulan').innerHTML = '<tr><th>Bulan</th><th>Masuk</th><th>Keluar</th></tr>' + d.map((o) => `<tr><td>${o.n}</td><td>${rp(o.m)}</td><td>${rp(o.k)}</td></tr>`).join('');
 };
-const baris = (x) => `<div class="brs t"><span><b>${esc(x.nama)}</b><small>${esc(x.kategori)}, ${esc(x.rekening)}${D.orang.length > 1 ? ', ' + esc(x.orang) : ''}</small></span><span class="${x.jenis === 'masuk' ? 'turun' : ''}">${x.jenis === 'masuk' ? '+' : ''}${rp(x.jumlah)}</span></div>`;
+const baris = (x) => `<div class="brs t"><span><b>${esc(x.nama)}</b><small>${esc(x.kategori)}, ${esc(x.rekening)}${D.orang.length > 1 ? ', ' + esc(sebut(x.orang)) : ''}</small></span><span class="${x.jenis === 'masuk' ? 'turun' : ''}">${x.jenis === 'masuk' ? '+' : ''}${rp(x.jumlah)}</span></div>`;
 const daftar = () => {
   const q = S.cari.toLowerCase(), h = dalam(S.geser).filter((x) => (!S.kat || x.kategori === S.kat) && (!S.rek || x.rekening + '|' + x.orang === S.rek) && (!S.hari || x.tgl.getDate() === S.hari) && `${x.nama} ${x.kategori} ${x.rekening}`.toLowerCase().includes(q));
   $('judultrx').textContent = `${h.length} catatan, ` + (S.hari ? S.hari + ' ' : '') + nama(bln(S.geser), { month: 'long' });
