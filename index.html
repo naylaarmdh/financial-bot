@@ -167,11 +167,12 @@ const ringkas = () => {
   $('sepi').hidden = S.orang !== BELUM; for (const x of document.querySelectorAll('main > :not(#sepi)')) x.hidden = S.orang === BELUM;
   const rek = D.rekening.filter(punya), dompet = rek.filter((r) => r.jenis !== 'investasi'), inv = rek.filter((r) => r.jenis === 'investasi'), antar = D.utangPasangan.map((u) => ({ ...u, nama: sebut(u.nama) })), utang = [...D.utang, ...(S.orang ? antar : [])].filter(punya), simpanEmas = D.emas.filter(punya), gram = simpanEmas.reduce((s, e) => s + e.gram, 0), emas = gram * D.hargaEmas;
   const total = (a) => a.reduce((s, r) => s + r.saldo, 0), uang = total(dompet), nilaiInv = total(inv), piutang = utang.reduce((s, u) => s + Math.max(u.sisa, 0), 0), hutang = utang.reduce((s, u) => s + Math.max(-u.sisa, 0), 0);
-  $('labeltotal').textContent = S.orang ? `Simpanan ${sebut(S.orang)} sekarang` : 'Simpanan kita sekarang'; hitung($('total'), uang + nilaiInv + emas + piutang - hutang);
-  const rinci = [inv.length && `${rp(nilaiInv)} di investasi`, emas && `${rp(emas)} dalam emas`, piutang && `${rp(piutang)} dipinjam orang`].filter(Boolean);
+  const celengan = D.target.reduce((s, g) => s + g.orang.filter(punya).reduce((j, o) => j + Number(o.jumlah), 0), 0);
+  $('labeltotal').textContent = S.orang ? `Simpanan ${sebut(S.orang)} sekarang` : 'Simpanan kita sekarang'; hitung($('total'), uang + nilaiInv + emas + celengan + piutang - hutang);
+  const rinci = [inv.length && `${rp(nilaiInv)} di investasi`, emas && `${rp(emas)} dalam emas`, celengan && `${rp(celengan)} di target tabungan`, piutang && `${rp(piutang)} dipinjam orang`].filter(Boolean);
   $('isitotal').textContent = (rinci.length || hutang ? [`${rp(uang)} di rekening dan cash`, ...rinci].join(', ') : 'Di semua rekening dan cash') + (hutang ? `. Sudah dikurangi utang ${rp(hutang)}.` : '');
   const urut = (a) => a.map((r) => ({ n: r.nama, o: r.orang, v: r.saldo, k: kunci(r), r })).sort((a, z) => z.v - a.v);
-  const plus = [...urut(rek), { n: 'Emas', o: '', v: emas }, { n: 'Piutang', o: '', v: piutang }].filter((x) => x.v > 0).sort((a, z) => z.v - a.v), tot = plus.reduce((s, x) => s + x.v, 0);
+  const plus = [...urut(rek), { n: 'Emas', o: '', v: emas }, { n: 'Target', o: '', v: celengan }, { n: 'Piutang', o: '', v: piutang }].filter((x) => x.v > 0).sort((a, z) => z.v - a.v), tot = plus.reduce((s, x) => s + x.v, 0);
   $('pecah').innerHTML = plus.map((x) => `<button style="flex:${x.v} 1 0" data-t="${esc(`${x.n}${x.o && D.orang.length > 1 ? ' ' + sebut(x.o) : ''}, ${Math.round(x.v / tot * 100)}% dari total`)}" aria-label="${esc(x.n)} ${Math.round(x.v / tot * 100)}%">${x.v / tot >= .18 && x.n.length < 9 ? esc(x.n) : ''}</button>`).join('');
   $('ketpecah').textContent = plus.length ? `Terbesar di ${plus[0].n}, ${Math.round(plus[0].v / tot * 100)}% dari total` : 'Belum ada saldo';
   $('bagtarget').hidden = !D.target.length || S.orang === BELUM;
