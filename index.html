@@ -8,7 +8,7 @@
 <title>Keuangan kita</title>
 <style>
 /* Terang: "Tanah liat dan kabut". Gelap: "Senja di tinta". */
-:root{color-scheme:light dark;--bg:light-dark(#f5f0ee,#121017);--panel:light-dark(#fffdfb,#1c1922);--p2:light-dark(#f6efec,#28242f);--ink:light-dark(#3a2029,#f4efec);--ink2:light-dark(#6b5a60,#ada5b3);--grid:light-dark(#ebe1dd,#322d3a);--axis:light-dark(#c9bab6,#544c5e);--hero:linear-gradient(115deg,light-dark(#e2a589,#1f2a44),light-dark(#dcc4be,#4b3d58) 50%,light-dark(#b4bfd6,#a8624a));--tinta:light-dark(#3a2029,#fff);--balik:light-dark(#fff,#2a2433);--s1:light-dark(#4f69b0,#7488d0);--s2:light-dark(#c2613a,#d0744c);--on:light-dark(#fff,#0b0b0b);--track:light-dark(#dce1ef,#2f3350);--lalu:light-dark(#94888c,#877e8c);--good:light-dark(#006c10,#53c556);--bad:light-dark(#b92b2c,#f08081);--warn:#fbb315;--crit:#dc3c3d}
+:root{color-scheme:light dark;--bg:light-dark(#f5f0ee,#121017);--panel:light-dark(#fffdfb,#1c1922);--p2:light-dark(#f6efec,#28242f);--ink:light-dark(#3a2029,#f4efec);--ink2:light-dark(#6b5a60,#ada5b3);--grid:light-dark(#ebe1dd,#322d3a);--axis:light-dark(#c9bab6,#544c5e);--hero:linear-gradient(115deg,light-dark(#e2a589,#1f2a44),light-dark(#dcc4be,#4b3d58) 50%,light-dark(#b4bfd6,#a8624a));--tinta:light-dark(#3a2029,#fff);--balik:light-dark(#fff,#2a2433);--s1:light-dark(#4f69b0,#7488d0);--s2:light-dark(#c2613a,#d0744c);--on:light-dark(#fff,#0b0b0b);--k1:var(--s1);--k2:var(--s2);--k3:light-dark(#2b9a86,#22a28d);--k4:light-dark(#c9952a,#b98a2c);--k5:light-dark(#a8487a,#c9628f);--k6:light-dark(#6d9440,#6a9a45);--track:light-dark(#dce1ef,#2f3350);--lalu:light-dark(#94888c,#877e8c);--good:light-dark(#006c10,#53c556);--bad:light-dark(#b92b2c,#f08081);--warn:#fbb315;--crit:#dc3c3d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:150px}
@@ -52,6 +52,11 @@ ul{list-style:none;margin:10px 0 0;padding:0}
 .kat button:hover{background:var(--p2)}
 .brs{display:flex;justify-content:space-between;gap:12px}.brs span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar{display:block;height:10px;margin-top:6px;position:relative}.bar i{position:absolute;inset:0 auto 0 0;border-radius:0 4px 4px 0;background:var(--s1);transition:width .5s cubic-bezier(.2,.8,.2,1)}.bar i.bt{background:var(--track)}
+.cincin{position:relative;width:min(100%,250px);margin:18px auto 14px}.cincin svg{display:block;width:100%;transform:rotate(-90deg)}
+.cincin circle{fill:none;stroke-width:30;cursor:pointer;transition:stroke-width .2s,opacity .2s}.cincin circle.on{stroke-width:36}.cincin svg:has(.on) circle:not(.on){opacity:.45}
+.cincin div{position:absolute;inset:23%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;line-height:1.3}.cincin b{font-size:18px;letter-spacing:-.02em}
+.titik{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:8px}.kat .brs small{margin-left:8px}
+.maju{display:block;height:10px;border-radius:5px;background:var(--track);overflow:hidden;margin:10px 0 6px}.maju i{display:block;height:100%;border-radius:5px;background:var(--s1)}
 .kartu{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:14px}
 .kartu>*{border:0;text-align:left;background:var(--p2);border-radius:20px;padding:16px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .2s,background .2s}
 .kartu button:hover{transform:translateY(-3px)}.kartu button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.kartu button[aria-pressed=true] small{color:inherit}
@@ -90,9 +95,10 @@ dialog h2{font-size:26px}dialog .besar{font-size:36px;font-weight:700;letter-spa
   <section class="fakta" id="fakta"></section>
   <section class="s7"><h2 id="judulgaris"></h2><div class="leg" id="leggaris"></div><svg class="g" id="garis" role="img" tabindex="0"></svg></section>
   <section class="s5"><h2>Hari mana paling boros</h2><p class="kecil">Makin pekat makin banyak keluar. Tekan tanggal untuk melihat isinya.</p><div class="kal" id="kalender"></div></section>
-  <section class="s5 kat"><h2>Uangnya ke mana</h2><p class="kecil" id="ketkat"></p><ul id="kategori"></ul></section>
+  <section class="s5 kat"><h2>Uangnya ke mana</h2><p class="kecil" id="ketkat"></p><div class="cincin" id="cincin"><svg viewBox="0 0 200 200" role="img"></svg><div><small></small><b></b><small></small></div></div><ul id="kategori"></ul></section>
   <section class="s7"><h2>Masuk dan keluar, 6 bulan</h2><div class="leg"><span><i style="background:var(--s1)"></i>Masuk</span><span><i style="background:var(--s2)"></i>Keluar</span><span>Tekan bulan untuk membukanya</span></div><svg class="g" id="kolom" role="group" aria-label="Masuk dan keluar per bulan"></svg>
     <details><summary>Lihat sebagai tabel</summary><table id="tabelbulan"></table></details></section>
+  <section id="bagtarget"><h2>Target tabungan</h2><div class="kartu" id="target"></div></section>
   <section><h2>Rekening dan simpanan</h2><div id="rekening"></div></section>
   <section id="catatan"><h2 id="judultrx"></h2><div class="cari"><input id="cari" type="search" placeholder="Cari catatan, kategori, atau rekening" aria-label="Cari catatan"><span id="chip" style="display:contents"></span></div><div id="trx"></div><button class="lagi" id="lagi">Tampilkan lebih banyak</button></section>
 </main>
@@ -117,11 +123,12 @@ const contoh = () => {
   return { orang: ['Kamu', 'Pasangan'], saya: 'Kamu', transaksi: trx.sort((a, b) => b.tgl - a.tgl), budget: { 'Makan & Minum': 25e5, Transportasi: 9e5, Belanja: 8e5, Skincare: 4e5, Hiburan: 5e5 },
     budgetOrang: [{ orang: 'Kamu', kategori: 'Skincare', budget: 3e5 }, { orang: 'Pasangan', kategori: 'Transportasi', budget: 4e5 }],
     rekening: [['BCA', 'Kamu', 842e4], ['SeaBank', 'Kamu', 315e4], ['Cash', 'Kamu', 385e3], ['blu', 'Pasangan', 694e4], ['Cash', 'Pasangan', 21e4]].map(([nama, orang, saldo]) => ({ nama, orang, saldo })).concat([{ nama: 'Bibit', orang: 'Kamu', saldo: 67e5, modal: 65e5, jenis: 'investasi' }, { nama: 'Pluang', orang: 'Pasangan', saldo: 38e5, modal: 4e6, jenis: 'investasi' }]),
+    target: [{ nama: 'Bali', target: 5e6, terkumpul: 32e5, orang: [{ orang: 'Kamu', jumlah: 2e6 }, { orang: 'Pasangan', jumlah: 12e5 }] }],
     utang: [{ orang: 'Kamu', nama: 'Andi', sisa: 2e5 }, { orang: 'Pasangan', nama: 'Budi', sisa: -15e4 }],
     emas: [{ orang: 'Kamu', gram: 5 }, { orang: 'Pasangan', gram: 2.5 }], hargaEmas: 2155000 };
 };
 const D = window.DATA || contoh(), $ = (id) => document.getElementById(id);
-for (const t of D.transaksi) { t.tgl = new Date(t.tgl); t.jumlah = Number(t.jumlah); } for (const r of D.rekening) { r.saldo = Number(r.saldo); r.modal = r.modal == null ? null : Number(r.modal); } D.utang = (D.utang || []).map((u) => ({ ...u, sisa: Number(u.sisa) }));
+for (const t of D.transaksi) { t.tgl = new Date(t.tgl); t.jumlah = Number(t.jumlah); } for (const r of D.rekening) { r.saldo = Number(r.saldo); r.modal = r.modal == null ? null : Number(r.modal); } D.utang = (D.utang || []).map((u) => ({ ...u, sisa: Number(u.sisa) })); D.target ||= [];
 $('tanda').hidden = !!window.DATA;
 
 // Pilihan orang selalu tampil, juga sebelum orang kedua terdaftar. Nama tampilan ikut dari data, supaya tidak tertulis di halaman publik.
@@ -160,13 +167,16 @@ const ringkas = () => {
   $('sepi').hidden = S.orang !== BELUM; for (const x of document.querySelectorAll('main > :not(#sepi)')) x.hidden = S.orang === BELUM;
   const rek = D.rekening.filter(punya), dompet = rek.filter((r) => r.jenis !== 'investasi'), inv = rek.filter((r) => r.jenis === 'investasi'), utang = D.utang.filter(punya), simpanEmas = D.emas.filter(punya), gram = simpanEmas.reduce((s, e) => s + e.gram, 0), emas = gram * D.hargaEmas;
   const total = (a) => a.reduce((s, r) => s + r.saldo, 0), uang = total(dompet), nilaiInv = total(inv), piutang = utang.reduce((s, u) => s + Math.max(u.sisa, 0), 0), hutang = utang.reduce((s, u) => s + Math.max(-u.sisa, 0), 0);
-  $('labeltotal').textContent = S.orang ? `Simpanan ${sebut(S.orang)} sekarang` : 'Simpanan kita sekarang'; hitung($('total'), uang + nilaiInv + emas + piutang - hutang);
-  const rinci = [inv.length && `${rp(nilaiInv)} di investasi`, emas && `${rp(emas)} dalam emas`, piutang && `${rp(piutang)} dipinjam orang`].filter(Boolean);
+  const isiTarget = (g) => g.orang.filter(punya).reduce((s, o) => s + Number(o.jumlah), 0), celengan = D.target.reduce((s, g) => s + isiTarget(g), 0);
+  $('labeltotal').textContent = S.orang ? `Simpanan ${sebut(S.orang)} sekarang` : 'Simpanan kita sekarang'; hitung($('total'), uang + nilaiInv + emas + celengan + piutang - hutang);
+  const rinci = [inv.length && `${rp(nilaiInv)} di investasi`, emas && `${rp(emas)} dalam emas`, celengan && `${rp(celengan)} di target tabungan`, piutang && `${rp(piutang)} dipinjam orang`].filter(Boolean);
   $('isitotal').textContent = (rinci.length || hutang ? [`${rp(uang)} di rekening dan cash`, ...rinci].join(', ') : 'Di semua rekening dan cash') + (hutang ? `. Sudah dikurangi utang ${rp(hutang)}.` : '');
   const urut = (a) => a.map((r) => ({ n: r.nama, o: r.orang, v: r.saldo, k: kunci(r), r })).sort((a, z) => z.v - a.v);
-  const plus = [...urut(rek), { n: 'Emas', o: '', v: emas }, { n: 'Piutang', o: '', v: piutang }].filter((x) => x.v > 0).sort((a, z) => z.v - a.v), tot = plus.reduce((s, x) => s + x.v, 0);
+  const plus = [...urut(rek), { n: 'Emas', o: '', v: emas }, { n: 'Target', o: '', v: celengan }, { n: 'Piutang', o: '', v: piutang }].filter((x) => x.v > 0).sort((a, z) => z.v - a.v), tot = plus.reduce((s, x) => s + x.v, 0);
   $('pecah').innerHTML = plus.map((x) => `<button style="flex:${x.v} 1 0" data-t="${esc(`${x.n}${x.o && D.orang.length > 1 ? ' ' + sebut(x.o) : ''}, ${Math.round(x.v / tot * 100)}% dari total`)}" aria-label="${esc(x.n)} ${Math.round(x.v / tot * 100)}%">${x.v / tot >= .18 && x.n.length < 9 ? esc(x.n) : ''}</button>`).join('');
   $('ketpecah').textContent = plus.length ? `Terbesar di ${plus[0].n}, ${Math.round(plus[0].v / tot * 100)}% dari total` : 'Belum ada saldo';
+  $('bagtarget').hidden = !D.target.length || S.orang === BELUM;
+  $('target').innerHTML = D.target.map((g) => { const p = Math.floor(g.terkumpul / g.target * 100), k = g.target - g.terkumpul; return `<div><span>${esc(g.nama)}<small style="display:block">${k > 0 ? `Kurang ${rp(k)}` : 'Tercapai 🎉'}</small></span><span><span class="maju"><i style="width:${Math.min(100, p)}%"></i></span><b>${p}%</b><small style="display:block">${rp(g.terkumpul)} dari ${rp(g.target)}</small>${g.orang.map((o) => `<small style="display:block">${esc(sebut(o.orang))} ${rp(o.jumlah)}</small>`).join('')}</span></div>`; }).join('');
   const milik = (o, lain) => D.orang.length > 1 ? esc(sebut(o)) : lain, klp = (judul, jumlah, kartu) => kartu ? `<div class="brs klp"><h3>${judul}</h3><span>${jumlah}</span></div><div class="kartu">${kartu}</div>` : '';
   $('rekening').innerHTML = klp('Rekening dan cash', rp(uang), urut(dompet).map((x) => `<button data-r="${esc(x.k)}" aria-pressed="${S.rek === x.k}"><span>${esc(x.n)}<small style="display:block">${milik(x.o, 'Tekan untuk catatannya')}</small></span><b>${rp(x.v)}</b></button>`).join(''))
     + klp('Investasi', rp(nilaiInv), urut(inv).map((x) => `<div><span>${esc(x.n)}<small style="display:block">${milik(x.o, 'Nilai sekarang')}</small></span><span><b>${rp(x.v)}</b>${hasil(x.r)}</span></div>`).join(''))
@@ -180,14 +190,30 @@ const ringkas = () => {
   const n = S.geser ? pjg(S.geser) : kini.getDate(), besar = pilah(t, 'keluar').reduce((a, x) => !a || x.jumlah > a.jumlah ? x : a, null), nol = n - new Set(pilah(t, 'keluar').map((x) => x.tgl.getDate())).size;
   $('fakta').innerHTML = besar ? `<span>Rata-rata sehari <b>${rp(K / n)}</b></span><span>Paling besar <b>${esc(besar.nama)} ${rp(besar.jumlah)}</b></span><span>Hari tanpa pengeluaran <b>${nol} dari ${n}</b></span>` : '<span>Belum ada pengeluaran di bulan ini.</span>';
 };
+// Warna kategori tetap sama di semua bulan dan semua orang: enam terbesar dapat warna, sisanya abu-abu.
+const berwarna = (() => { const m = new Map(); for (const t of pilah(D.transaksi, 'keluar')) if (t.kategori !== 'Lainnya') m.set(t.kategori, (m.get(t.kategori) || 0) + t.jumlah); return [...m].sort((a, z) => z[1] - a[1]).slice(0, 6).map((x) => x[0]); })();
+const warna = (k) => berwarna.includes(k) ? `var(--k${berwarna.indexOf(k) + 1})` : 'var(--lalu)', porsi = (v, tot) => { const p = v / tot * 100; return p && p < 1 ? '<1%' : Math.round(p) + '%'; };
+const cincin = (a) => {
+  const tot = a.reduce((s, x) => s + x[1], 0), sisa = a.filter(([k]) => !berwarna.includes(k)), el = $('cincin'), [svg, tengah] = el.children;
+  el.hidden = !tot; if (!tot) return;
+  const b = berwarna.map((k) => [k, a.find((x) => x[0] === k)?.[1] || 0, warna(k), k]).filter((x) => x[1]);
+  if (sisa.length) b.push([sisa.length > 1 ? 'Kategori lain' : sisa[0][0], sisa.reduce((s, x) => s + x[1], 0), 'var(--lalu)', sisa.length > 1 ? '' : sisa[0][0]]);
+  const K = 2 * Math.PI * 80; let awal = 0;
+  svg.setAttribute('aria-label', 'Pengeluaran per kategori: ' + b.map(([n, v]) => `${n} ${porsi(v, tot)}`).join(', '));
+  svg.innerHTML = b.map(([n, v, w], i) => { const p = v / tot * K, c = `<circle data-i="${i}" cx="100" cy="100" r="80" stroke="${w}" stroke-dasharray="${b.length > 1 ? Math.max(p - 2.5, 1) : K} ${K}" stroke-dashoffset="${-awal}"/>`; awal += p; return c; }).join('');
+  const tulis = (i) => { const [n, v] = b[i] || ['Total keluar', tot]; tengah.children[0].textContent = n; tengah.children[1].textContent = rp(v); tengah.children[2].textContent = b[i] ? porsi(v, tot) : `${a.length} kategori`; svg.querySelectorAll('circle').forEach((c, j) => c.classList.toggle('on', j === i)); };
+  tulis(-1); svg.onpointerover = svg.onpointerdown = (e) => tulis(+(e.target.dataset.i ?? -1)); svg.onpointerleave = (e) => { if (e.pointerType === 'mouse') tulis(-1); };
+  svg.onclick = (e) => { const k = b[e.target.dataset.i]?.[3]; if (k && matchMedia('(hover:hover)').matches) laci(k); };
+};
 const kategori = () => {
   const m = new Map(); for (const t of pilah(dalam(S.geser), 'keluar')) m.set(t.kategori, (m.get(t.kategori) || 0) + t.jumlah);
-  const bg = (k) => Number(S.orang ? (D.budgetOrang || []).find((b) => b.orang === S.orang && b.kategori === k)?.budget : D.budget[k]) || 0, a = [...m].sort((x, y) => y[1] - x[1]), mk = Math.max(...a.map(([k, v]) => Math.max(v, bg(k))), 1);
+  const bg = (k) => Number(S.orang ? (D.budgetOrang || []).find((b) => b.orang === S.orang && b.kategori === k)?.budget : D.budget[k]) || 0, a = [...m].sort((x, y) => y[1] - x[1]), mk = Math.max(...a.map(([k, v]) => Math.max(v, bg(k))), 1), tot = a.reduce((s, x) => s + x[1], 0);
+  cincin(a);
   $('ketkat').textContent = (a.some(([k]) => bg(k)) ? (S.orang ? `Batang muda adalah budget ${sebut(S.orang)}. ` : 'Batang muda adalah budget bersama. ') : !S.orang && D.budgetOrang?.length ? 'Budget pribadi terlihat di tampilan per orang. ' : '') + 'Tekan untuk rinciannya.';
   $('kategori').innerHTML = a.map(([k, v]) => {
-    const b = bg(k), p = b ? v / b : 0, w = p > 1 ? 'var(--crit)' : p >= .8 ? 'var(--warn)' : 'var(--s1)';
+    const b = bg(k), p = b ? v / b : 0;
     const ket = !b ? '' : p > 1 ? `🚨 Lewat ${rp(v - b)} dari budget ${singkat(b)}` : (p >= .8 ? '⚠️ ' : '') + `Sisa ${rp(b - v)} dari budget ${singkat(b)}`;
-    return `<li><button data-k="${esc(k)}"><span class="brs"><span>${esc(k)}</span><span><b>${rp(v)}</b></span></span><span class="bar">${b ? `<i class="bt" style="width:${b / mk * 100}%"></i>` : ''}<i style="width:${v / mk * 100}%;background:${w}"></i></span>${ket && `<small>${ket}</small>`}</button></li>`;
+    return `<li><button data-k="${esc(k)}"><span class="brs"><span><i class="titik" style="background:${warna(k)}"></i>${esc(k)}</span><span><b>${rp(v)}</b><small>${porsi(v, tot)}</small></span></span><span class="bar">${b ? `<i class="bt" style="width:${b / mk * 100}%"></i>` : ''}<i style="width:${v / mk * 100}%;background:${warna(k)}"></i></span>${ket && `<small>${ket}</small>`}</button></li>`;
   }).join('') || '<li class="kecil">Belum ada pengeluaran.</li>';
 };
 const kalender = () => {
