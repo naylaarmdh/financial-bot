@@ -115,6 +115,7 @@ const contoh = () => {
     for (let h = 1; h <= akhir; h++) for (let i = 0, n = 1 + Math.floor(acak() * 4); i < n; i++) { const k = pilih(bobot), [nama, a, z] = pilih(barang[k]), [w, o] = pilih(rek); isi(h, o, w, 'keluar', nama, k, r(a, z)); }
   }
   return { orang: ['Kamu', 'Pasangan'], saya: 'Kamu', transaksi: trx.sort((a, b) => b.tgl - a.tgl), budget: { 'Makan & Minum': 25e5, Transportasi: 9e5, Belanja: 8e5, Skincare: 4e5, Hiburan: 5e5 },
+    budgetOrang: [{ orang: 'Kamu', kategori: 'Skincare', budget: 3e5 }, { orang: 'Pasangan', kategori: 'Transportasi', budget: 4e5 }],
     rekening: [['BCA', 'Kamu', 842e4], ['SeaBank', 'Kamu', 315e4], ['Cash', 'Kamu', 385e3], ['blu', 'Pasangan', 694e4], ['Cash', 'Pasangan', 21e4]].map(([nama, orang, saldo]) => ({ nama, orang, saldo })).concat([{ nama: 'Bibit', orang: 'Kamu', saldo: 67e5, modal: 65e5, jenis: 'investasi' }, { nama: 'Pluang', orang: 'Pasangan', saldo: 38e5, modal: 4e6, jenis: 'investasi' }]),
     utang: [{ orang: 'Kamu', nama: 'Andi', sisa: 2e5 }, { orang: 'Pasangan', nama: 'Budi', sisa: -15e4 }],
     emas: [{ orang: 'Kamu', gram: 5 }, { orang: 'Pasangan', gram: 2.5 }], hargaEmas: 2155000 };
@@ -181,8 +182,8 @@ const ringkas = () => {
 };
 const kategori = () => {
   const m = new Map(); for (const t of pilah(dalam(S.geser), 'keluar')) m.set(t.kategori, (m.get(t.kategori) || 0) + t.jumlah);
-  const bg = (k) => (!S.orang && Number(D.budget[k])) || 0, a = [...m].sort((x, y) => y[1] - x[1]), mk = Math.max(...a.map(([k, v]) => Math.max(v, bg(k))), 1);
-  $('ketkat').textContent = (a.some(([k]) => bg(k)) ? 'Batang muda adalah budgetnya. ' : '') + 'Tekan untuk rinciannya.';
+  const bg = (k) => Number(S.orang ? (D.budgetOrang || []).find((b) => b.orang === S.orang && b.kategori === k)?.budget : D.budget[k]) || 0, a = [...m].sort((x, y) => y[1] - x[1]), mk = Math.max(...a.map(([k, v]) => Math.max(v, bg(k))), 1);
+  $('ketkat').textContent = (a.some(([k]) => bg(k)) ? (S.orang ? `Batang muda adalah budget ${sebut(S.orang)}. ` : 'Batang muda adalah budget bersama. ') : !S.orang && D.budgetOrang?.length ? 'Budget pribadi terlihat di tampilan per orang. ' : '') + 'Tekan untuk rinciannya.';
   $('kategori').innerHTML = a.map(([k, v]) => {
     const b = bg(k), p = b ? v / b : 0, w = p > 1 ? 'var(--crit)' : p >= .8 ? 'var(--warn)' : 'var(--s1)';
     const ket = !b ? '' : p > 1 ? `🚨 Lewat ${rp(v - b)} dari budget ${singkat(b)}` : (p >= .8 ? '⚠️ ' : '') + `Sisa ${rp(b - v)} dari budget ${singkat(b)}`;
