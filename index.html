@@ -55,6 +55,7 @@ ul{list-style:none;margin:10px 0 0;padding:0}
 .kartu{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:14px}
 .kartu>*{border:0;text-align:left;background:var(--p2);border-radius:20px;padding:16px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .2s,background .2s}
 .kartu button:hover{transform:translateY(-3px)}.kartu button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.kartu button[aria-pressed=true] small{color:inherit}
+.klp{margin-top:20px;font-size:16px;align-items:baseline}.klp h3{margin:0;font-size:16px;font-weight:600}.klp+.kartu{margin-top:8px}
 .kartu b{font-size:21px;letter-spacing:-.02em}.kartu .emas{background:#e3c07c;color:#33220a}.kartu .emas small{color:#4b3208}
 .cari{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
 .cari input{min-height:46px;border:0;border-radius:23px;background:var(--p2);padding:0 18px;flex:1 1 220px}
@@ -92,7 +93,7 @@ dialog h2{font-size:26px}dialog .besar{font-size:36px;font-weight:700;letter-spa
   <section class="s5 kat"><h2>Uangnya ke mana</h2><p class="kecil" id="ketkat"></p><ul id="kategori"></ul></section>
   <section class="s7"><h2>Masuk dan keluar, 6 bulan</h2><div class="leg"><span><i style="background:var(--s1)"></i>Masuk</span><span><i style="background:var(--s2)"></i>Keluar</span><span>Tekan bulan untuk membukanya</span></div><svg class="g" id="kolom" role="group" aria-label="Masuk dan keluar per bulan"></svg>
     <details><summary>Lihat sebagai tabel</summary><table id="tabelbulan"></table></details></section>
-  <section><h2>Rekening dan simpanan</h2><div class="kartu" id="rekening"></div></section>
+  <section><h2>Rekening dan simpanan</h2><div id="rekening"></div></section>
   <section id="catatan"><h2 id="judultrx"></h2><div class="cari"><input id="cari" type="search" placeholder="Cari catatan, kategori, atau rekening" aria-label="Cari catatan"><span id="chip" style="display:contents"></span></div><div id="trx"></div><button class="lagi" id="lagi">Tampilkan lebih banyak</button></section>
 </main>
 <dialog id="laci" aria-labelledby="lacijudul"></dialog>
@@ -114,11 +115,12 @@ const contoh = () => {
     for (let h = 1; h <= akhir; h++) for (let i = 0, n = 1 + Math.floor(acak() * 4); i < n; i++) { const k = pilih(bobot), [nama, a, z] = pilih(barang[k]), [w, o] = pilih(rek); isi(h, o, w, 'keluar', nama, k, r(a, z)); }
   }
   return { orang: ['Kamu', 'Pasangan'], saya: 'Kamu', transaksi: trx.sort((a, b) => b.tgl - a.tgl), budget: { 'Makan & Minum': 25e5, Transportasi: 9e5, Belanja: 8e5, Skincare: 4e5, Hiburan: 5e5 },
-    rekening: [['BCA', 'Kamu', 842e4], ['SeaBank', 'Kamu', 315e4], ['Cash', 'Kamu', 385e3], ['blu', 'Pasangan', 694e4], ['Cash', 'Pasangan', 21e4]].map(([nama, orang, saldo]) => ({ nama, orang, saldo })),
+    rekening: [['BCA', 'Kamu', 842e4], ['SeaBank', 'Kamu', 315e4], ['Cash', 'Kamu', 385e3], ['blu', 'Pasangan', 694e4], ['Cash', 'Pasangan', 21e4]].map(([nama, orang, saldo]) => ({ nama, orang, saldo })).concat([{ nama: 'Bibit', orang: 'Kamu', saldo: 67e5, modal: 65e5, jenis: 'investasi' }, { nama: 'Pluang', orang: 'Pasangan', saldo: 38e5, modal: 4e6, jenis: 'investasi' }]),
+    utang: [{ orang: 'Kamu', nama: 'Andi', sisa: 2e5 }, { orang: 'Pasangan', nama: 'Budi', sisa: -15e4 }],
     emas: [{ orang: 'Kamu', gram: 5 }, { orang: 'Pasangan', gram: 2.5 }], hargaEmas: 2155000 };
 };
 const D = window.DATA || contoh(), $ = (id) => document.getElementById(id);
-for (const t of D.transaksi) { t.tgl = new Date(t.tgl); t.jumlah = Number(t.jumlah); } for (const r of D.rekening) r.saldo = Number(r.saldo);
+for (const t of D.transaksi) { t.tgl = new Date(t.tgl); t.jumlah = Number(t.jumlah); } for (const r of D.rekening) { r.saldo = Number(r.saldo); r.modal = r.modal == null ? null : Number(r.modal); } D.utang = (D.utang || []).map((u) => ({ ...u, sisa: Number(u.sisa) }));
 $('tanda').hidden = !!window.DATA;
 
 // Pilihan orang selalu tampil, juga sebelum orang kedua terdaftar. Nama tampilan ikut dari data, supaya tidak tertulis di halaman publik.
@@ -145,6 +147,8 @@ const hitung = (el, n) => { // angka bergerak ke nilai barunya
 };
 const tip = $('tip'), tunjuk = (x, y, html) => { tip.innerHTML = html; tip.hidden = false; const b = tip.getBoundingClientRect(); tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - b.width - 8)) + 'px'; tip.style.top = Math.max(8, y - b.height - 12) + 'px'; }, lepas = () => { tip.hidden = true; };
 const beda = (a, z, naikBuruk) => { if (!z) return '<small>Belum ada pembanding</small>'; const p = Math.round((a - z) / z * 100); return p ? `<small class="${(p > 0) === naikBuruk ? 'naik' : 'turun'}">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}% dari bulan lalu</small>` : '<small>Sama dengan bulan lalu</small>'; };
+const berat = (g) => g.toLocaleString('id-ID', { maximumFractionDigits: 4 }) + ' gram';
+const hasil = (r) => { const b = r.saldo - r.modal; return r.modal === null || !b ? '' : `<small style="display:block" class="${b > 0 ? 'turun' : 'naik'}">${b > 0 ? 'Untung' : 'Rugi'} ${rp(Math.abs(b))}${r.modal > 0 ? `, ${(Math.abs(b) / r.modal * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%` : ''}</small>`; };
 const kunci = (r) => r.nama + '|' + r.orang;
 
 // ---------- Bagian halaman ----------
@@ -153,13 +157,21 @@ const ringkas = () => {
   $('namabulan').textContent = nama(bln(S.geser), { month: 'long', year: 'numeric' }); $('maju').disabled = !S.geser; $('mundur').disabled = S.geser <= -5;
   $('orang').innerHTML = pilihan.map(([o, l]) => `<button aria-pressed="${S.orang === o}" data-o="${esc(o ?? '')}">${esc(l)}</button>`).join('');
   $('sepi').hidden = S.orang !== BELUM; for (const x of document.querySelectorAll('main > :not(#sepi)')) x.hidden = S.orang === BELUM;
-  const rek = D.rekening.filter(punya), gram = D.emas.filter(punya).reduce((s, e) => s + e.gram, 0), uang = rek.reduce((s, r) => s + r.saldo, 0), emas = gram * D.hargaEmas;
-  $('labeltotal').textContent = S.orang ? `Simpanan ${sebut(S.orang)} sekarang` : 'Simpanan kita sekarang'; hitung($('total'), uang + emas);
-  $('isitotal').textContent = gram ? `${rp(uang)} di rekening dan cash, ${rp(emas)} dalam emas` : 'Di semua rekening dan cash';
-  const isi = [...rek.map((r) => ({ n: r.nama, o: r.orang, v: r.saldo, k: kunci(r) })), ...(gram ? [{ n: 'Emas', o: '', v: emas, k: '' }] : [])].sort((a, z) => z.v - a.v), plus = isi.filter((x) => x.v > 0), tot = plus.reduce((s, x) => s + x.v, 0);
+  const rek = D.rekening.filter(punya), dompet = rek.filter((r) => r.jenis !== 'investasi'), inv = rek.filter((r) => r.jenis === 'investasi'), utang = D.utang.filter(punya), simpanEmas = D.emas.filter(punya), gram = simpanEmas.reduce((s, e) => s + e.gram, 0), emas = gram * D.hargaEmas;
+  const total = (a) => a.reduce((s, r) => s + r.saldo, 0), uang = total(dompet), nilaiInv = total(inv), piutang = utang.reduce((s, u) => s + Math.max(u.sisa, 0), 0), hutang = utang.reduce((s, u) => s + Math.max(-u.sisa, 0), 0);
+  $('labeltotal').textContent = S.orang ? `Simpanan ${sebut(S.orang)} sekarang` : 'Simpanan kita sekarang'; hitung($('total'), uang + nilaiInv + emas + piutang - hutang);
+  const rinci = [inv.length && `${rp(nilaiInv)} di investasi`, emas && `${rp(emas)} dalam emas`, piutang && `${rp(piutang)} dipinjam orang`].filter(Boolean);
+  $('isitotal').textContent = (rinci.length || hutang ? [`${rp(uang)} di rekening dan cash`, ...rinci].join(', ') : 'Di semua rekening dan cash') + (hutang ? `. Sudah dikurangi utang ${rp(hutang)}.` : '');
+  const urut = (a) => a.map((r) => ({ n: r.nama, o: r.orang, v: r.saldo, k: kunci(r), r })).sort((a, z) => z.v - a.v);
+  const plus = [...urut(rek), { n: 'Emas', o: '', v: emas }, { n: 'Piutang', o: '', v: piutang }].filter((x) => x.v > 0).sort((a, z) => z.v - a.v), tot = plus.reduce((s, x) => s + x.v, 0);
   $('pecah').innerHTML = plus.map((x) => `<button style="flex:${x.v} 1 0" data-t="${esc(`${x.n}${x.o && D.orang.length > 1 ? ' ' + sebut(x.o) : ''}, ${Math.round(x.v / tot * 100)}% dari total`)}" aria-label="${esc(x.n)} ${Math.round(x.v / tot * 100)}%">${x.v / tot >= .18 && x.n.length < 9 ? esc(x.n) : ''}</button>`).join('');
   $('ketpecah').textContent = plus.length ? `Terbesar di ${plus[0].n}, ${Math.round(plus[0].v / tot * 100)}% dari total` : 'Belum ada saldo';
-  $('rekening').innerHTML = isi.map((x) => x.k ? `<button data-r="${esc(x.k)}" aria-pressed="${S.rek === x.k}"><span>${esc(x.n)}<small style="display:block">${D.orang.length > 1 ? esc(sebut(x.o)) : 'Tekan untuk catatannya'}</small></span><b>${rp(x.v)}</b></button>` : `<div class="emas"><span>Emas<small style="display:block">${gram.toLocaleString('id-ID')} gram × ${rp(D.hargaEmas)}</small></span><b>${rp(x.v)}</b></div>`).join('') || '<p class="kecil">Belum ada rekening.</p>';
+  const milik = (o, lain) => D.orang.length > 1 ? esc(sebut(o)) : lain, klp = (judul, jumlah, kartu) => kartu ? `<div class="brs klp"><h3>${judul}</h3><span>${jumlah}</span></div><div class="kartu">${kartu}</div>` : '';
+  $('rekening').innerHTML = klp('Rekening dan cash', rp(uang), urut(dompet).map((x) => `<button data-r="${esc(x.k)}" aria-pressed="${S.rek === x.k}"><span>${esc(x.n)}<small style="display:block">${milik(x.o, 'Tekan untuk catatannya')}</small></span><b>${rp(x.v)}</b></button>`).join(''))
+    + klp('Investasi', rp(nilaiInv), urut(inv).map((x) => `<div><span>${esc(x.n)}<small style="display:block">${milik(x.o, 'Nilai sekarang')}</small></span><span><b>${rp(x.v)}</b>${hasil(x.r)}</span></div>`).join(''))
+    + klp('Emas', emas ? rp(emas) : '', gram ? `<div class="emas"><span>Emas<small style="display:block">${emas ? `${berat(gram)} × ${rp(D.hargaEmas)}, harga emas dunia` : `${berat(gram)}, harganya belum tersedia`}${simpanEmas.some((e) => e.tempat) ? '<br>' + simpanEmas.map((e) => `${esc(e.tempat)} ${berat(e.gram)}`).join(', ') : ''}</small></span><b>${emas ? rp(emas) : berat(gram)}</b></div>` : '')
+    + klp('Utang piutang', '', utang.map((u) => `<div><span>${esc(u.nama)}<small style="display:block">${u.sisa > 0 ? 'Berutang ke ' : 'Meminjamkan ke '}${esc(sebut(u.orang))}</small></span><b>${rp(Math.abs(u.sisa))}</b></div>`).join(''))
+    || '<p class="kecil">Belum ada rekening.</p>';
   const t = dalam(S.geser), hari = S.geser ? 31 : kini.getDate(), l = dalam(S.geser - 1).filter((x) => x.tgl.getDate() <= hari), K = jml(pilah(t, 'keluar')), M = jml(pilah(t, 'masuk')), kl = jml(pilah(l, 'keluar'));
   hitung($('kk'), K); hitung($('km'), M); hitung($('ks'), M - K); $('kkb').innerHTML = beda(K, kl, true); $('kmb').innerHTML = beda(M, jml(pilah(l, 'masuk')), false);
   $('ksl').textContent = M >= K ? 'Sisa bulan ini' : 'Keluar lebih banyak dari masuk'; $('ksb').textContent = M ? `${Math.round((M - K) / M * 100)}% dari yang masuk` : 'Belum ada pemasukan tercatat';
