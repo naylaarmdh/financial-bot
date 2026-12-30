@@ -1,6 +1,6 @@
 # Financial Bot Dashboard
 
-A shared money dashboard for couples. Both people log spending by chatting with a Telegram bot, and this page shows where the money went.
+A shared money dashboard for couples. Both people log spending by chatting with a Telegram bot, or automatically from bank notifications on an iPhone. This page shows where the money went.
 
 **[Open the demo](https://naylaarmdh.github.io/financial-bot/?demo)** (sample data, no sign-in)
 
@@ -17,11 +17,25 @@ A shared money dashboard for couples. Both people log spending by chatting with 
 - **Accounts and savings.** Bank accounts, cash, investments, gold at the current world price, goals, and debts.
 - **Small comforts.** Light and dark mode, a button that hides every amount, and support for phones, keyboards, screen readers, and reduced motion.
 
+## Automatic logging on iPhone
+
+The bot can save transactions without anyone typing them:
+
+1. A bank or e-wallet notification arrives on the iPhone.
+2. An automation in Apple's Shortcuts app sends its title, text, and app name to the bot.
+3. The bot reads the amount, direction, and shop, then saves the entry.
+4. Every evening at 9 pm, the bot sends the day's automatic entries for both people to review, and marks the ones it isn't sure about.
+
+Each person sets up the shortcut once, with a private code from the bot. The code can only add entries, not read them, and the notification text isn't saved in the database.
+
+This needs iOS 27 or later, because earlier versions can't start a shortcut from a notification. Without it, everything still works by chat.
+
 ## How it works
 
 ```mermaid
 flowchart LR
   A[Telegram chat] --> B[Bot<br>Supabase Edge Function]
+  F[iPhone bank notification<br>Shortcuts automation] --> B
   B --> C[(Postgres)]
   D[This dashboard<br>GitHub Pages] -->|signed Telegram data| E[Dashboard API<br>Supabase Edge Function]
   E --> C
